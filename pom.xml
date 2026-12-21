@@ -33,7 +33,7 @@
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<slf4j.version>1.7.5</slf4j.version>
 		<log4j.version>2.1</log4j.version>
-		<jme3.version>3.0.10</jme3.version>
+		<jme3.version>3.10.0-stable</jme3.version>
 	</properties>
 
 	<developers>
@@ -103,17 +103,17 @@
 
 			<!-- JME3 -->
 			<dependency>
-				<groupId>com.jme3</groupId>
+				<groupId>org.jmonkeyengine</groupId>
 				<artifactId>jme3-core</artifactId>
 				<version>${jme3.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>com.jme3</groupId>
+				<groupId>org.jmonkeyengine</groupId>
 				<artifactId>jme3-desktop</artifactId>
 				<version>${jme3.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>com.jme3</groupId>
+				<groupId>org.jmonkeyengine</groupId>
 				<artifactId>jme3-lwjgl</artifactId>
 				<version>${jme3.version}</version>
 			</dependency>
@@ -137,12 +137,6 @@
 		</dependency>
 	</dependencies>
 
-	<repositories>
-		<repository>
-			<id>jme3</id>
-			<url>http://updates.jmonkeyengine.org/maven/</url>
-		</repository>
-	</repositories>
 
 	<build>
 		<plugins>
