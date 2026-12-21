@@ -225,4 +225,157 @@ public class ColorTest {
         Assert.assertEquals(Color.YELLOW, new Color("yellow"));
     }
 
+    private static void assertColor(final Color color, final float red, final float green, final float blue, final float alpha) {
+        Assert.assertEquals(red, color.getRed(), 0.0001f);
+        Assert.assertEquals(green, color.getGreen(), 0.0001f);
+        Assert.assertEquals(blue, color.getBlue(), 0.0001f);
+        Assert.assertEquals(alpha, color.getAlpha(), 0.0001f);
+    }
+
+    @Test
+    public void testDefaultConstructor() {
+        final Color color = new Color();
+
+        ColorTest.assertColor(color, 0f, 0f, 0f, 1f);
+        Assert.assertEquals(Color.BLACK, color);
+    }
+
+    @Test
+    public void testBoundaryValuesAccepted() {
+        ColorTest.assertColor(new Color(0f, 0f, 0f, 0f), 0f, 0f, 0f, 0f);
+        ColorTest.assertColor(new Color(1f, 1f, 1f, 1f), 1f, 1f, 1f, 1f);
+    }
+
+    @Test
+    public void testHexChannelOrderAndAlpha() {
+        ColorTest.assertColor(new Color("#ff00007f"), 1f, 0f, 0f, 127 / 255f);
+        ColorTest.assertColor(new Color("#00ff0000"), 0f, 1f, 0f, 0f);
+        ColorTest.assertColor(new Color("#0000ff00"), 0f, 0f, 1f, 0f);
+    }
+
+    @Test
+    public void testHexUpperCase() {
+        ColorTest.assertColor(new Color("#FF00FF80"), 1f, 0f, 1f, 128 / 255f);
+    }
+
+    @Test
+    public void testHexSignBit() {
+        ColorTest.assertColor(new Color("#80808080"), 128 / 255f, 128 / 255f, 128 / 255f, 128 / 255f);
+        ColorTest.assertColor(new Color("#ffffffff"), 1f, 1f, 1f, 1f);
+        ColorTest.assertColor(new Color("#fe000000"), 254 / 255f, 0f, 0f, 0f);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testHexTooLong() {
+        new Color("#ffffffff0");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testHexHashOnly() {
+        new Color("#");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testHexZeroXPrefix() {
+        new Color("0xffffffff");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testHexZeroXPrefixWithHash() {
+        new Color("#0xffffff");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testUnknownName() {
+        new Color("notacolor");
+    }
+
+    /** Pins current behaviour: the name lookup is case-sensitive, so upper-case names are rejected. */
+    @Test(expected = IllegalArgumentException.class)
+    public void testNamedColorIsCaseSensitive() {
+        new Color("RED");
+    }
+
+    @Test
+    public void testStaticColorValues() {
+        ColorTest.assertColor(Color.TRANSPARENT, 0f, 0f, 0f, 0f);
+        ColorTest.assertColor(Color.WHITE, 1f, 1f, 1f, 1f);
+        ColorTest.assertColor(Color.SILVER, 192 / 255f, 192 / 255f, 192 / 255f, 1f);
+        ColorTest.assertColor(Color.GRAY, 128 / 255f, 128 / 255f, 128 / 255f, 1f);
+        ColorTest.assertColor(Color.BLACK, 0f, 0f, 0f, 1f);
+        ColorTest.assertColor(Color.RED, 1f, 0f, 0f, 1f);
+        ColorTest.assertColor(Color.MAROON, 128 / 255f, 0f, 0f, 1f);
+        ColorTest.assertColor(Color.YELLOW, 1f, 1f, 0f, 1f);
+        ColorTest.assertColor(Color.OLIVE, 128 / 255f, 128 / 255f, 0f, 1f);
+        ColorTest.assertColor(Color.LIME, 0f, 1f, 0f, 1f);
+        ColorTest.assertColor(Color.GREEN, 0f, 128 / 255f, 0f, 1f);
+        ColorTest.assertColor(Color.AQUA, 0f, 1f, 1f, 1f);
+        ColorTest.assertColor(Color.TEAL, 0f, 128 / 255f, 128 / 255f, 1f);
+        ColorTest.assertColor(Color.BLUE, 0f, 0f, 1f, 1f);
+        ColorTest.assertColor(Color.NAVY, 0f, 0f, 128 / 255f, 1f);
+        ColorTest.assertColor(Color.FUCHSIA, 1f, 0f, 1f, 1f);
+        ColorTest.assertColor(Color.PURPLE, 128 / 255f, 0f, 128 / 255f, 1f);
+    }
+
+    @Test
+    public void testEqualsEdgeCases() {
+        final Color color = new Color(0.0f, 0.5f, 1.0f, 0.8f);
+
+        Assert.assertTrue(color.equals(color));
+        Assert.assertFalse(color.equals(null));
+        Assert.assertFalse(color.equals("not a color"));
+    }
+
+    @Test
+    public void testHashCodeConsistentWithEquals() {
+        final Color color = new Color(0.0f, 0.5f, 1.0f, 0.8f);
+        final Color similar = new Color(0.0f, 0.5f, 1.0f, 0.8f);
+
+        Assert.assertEquals(color, similar);
+        Assert.assertEquals(color.hashCode(), similar.hashCode());
+    }
+
+    @Test
+    public void testHexEqualsFloatBuilt() {
+        final Color fromHex = new Color("#ff8000ff");
+        final Color fromFloats = new Color(255 / 255f, 128 / 255f, 0 / 255f, 255 / 255f);
+
+        Assert.assertEquals(fromFloats, fromHex);
+        Assert.assertEquals(fromFloats.hashCode(), fromHex.hashCode());
+    }
+
+    @Test
+    public void testToString() {
+        final Color color = new Color(0.25f, 0.5f, 0.75f, 1.0f);
+
+        Assert.assertEquals("Color [red=0.25, green=0.5, blue=0.75, alpha=1.0]", color.toString());
+    }
+
+    private static void assertRangeMessage(final String channel, final float r, final float g, final float b, final float a) {
+        try {
+            new Color(r, g, b, a);
+            Assert.fail("Expected IllegalArgumentException");
+        } catch (final IllegalArgumentException e) {
+            Assert.assertTrue(e.getMessage(), e.getMessage().contains(channel));
+        }
+    }
+
+    @Test
+    public void testRangeMessageNamesChannel() {
+        ColorTest.assertRangeMessage("red", ColorTest.HIGH_VALUE, ColorTest.GREEN_1, ColorTest.BLUE_1, ColorTest.ALPHA_1);
+        ColorTest.assertRangeMessage("green", ColorTest.RED_1, ColorTest.LOW_VALUE, ColorTest.BLUE_1, ColorTest.ALPHA_1);
+        ColorTest.assertRangeMessage("blue", ColorTest.RED_1, ColorTest.GREEN_1, ColorTest.HIGH_VALUE, ColorTest.ALPHA_1);
+        ColorTest.assertRangeMessage("alpha", ColorTest.RED_1, ColorTest.GREEN_1, ColorTest.BLUE_1, ColorTest.LOW_VALUE);
+    }
+
+    @Test
+    public void testInvalidFormatMessage() {
+        try {
+            new Color("#zz");
+            Assert.fail("Expected IllegalArgumentException");
+        } catch (final IllegalArgumentException e) {
+            Assert.assertTrue(e.getMessage(), e.getMessage().contains("#zz"));
+        }
+    }
+
 }
