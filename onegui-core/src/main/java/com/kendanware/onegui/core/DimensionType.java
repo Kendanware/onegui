@@ -120,7 +120,7 @@ public enum DimensionType {
 
         final float value = Float.valueOf(stringValue.substring(0, stringValueLength - this.suffixLength));
 
-        if ((value < this.minValue) || (value > this.maxValue)) {
+        if (Float.isNaN(value) || (value < this.minValue) || (value > this.maxValue)) {
             throw new IllegalArgumentException("Invalid dimension; must be a value between " + this.minValue + " and " + this.maxValue + ": "
                     + stringValue);
         }
