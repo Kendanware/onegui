@@ -55,9 +55,7 @@ public final class FontSize {
     public FontSize(final float size, final FontSizeType type) {
         super();
 
-        if (size <= 0.0f) {
-            throw new IllegalArgumentException("Negative size is not allowed: " + size);
-        }
+        validateSize(size);
 
         this.size = size;
         this.type = type;
@@ -75,10 +73,13 @@ public final class FontSize {
         this.type = FontSizeType.detectType(stringValue);
         this.size = this.type.parseValue(stringValue);
 
-        if (this.size <= 0.0f) {
-            throw new IllegalArgumentException("Negative size is not allowed: " + size);
-        }
+        validateSize(this.size);
+    }
 
+    private static void validateSize(final float size) {
+        if (Float.isNaN(size) || Float.isInfinite(size) || size <= 0.0f) {
+            throw new IllegalArgumentException("Size must be a positive, finite number: " + size);
+        }
     }
 
     /**
